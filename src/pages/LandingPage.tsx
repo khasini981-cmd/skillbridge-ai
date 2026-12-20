@@ -15,7 +15,7 @@ const FEATURES = [
     iconBg: 'bg-secondary-soft text-on-secondary-soft',
     title: 'Smart Skill Gap Analysis',
     description:
-      'Discover matched, transferable, weak and missing skills backed by exact lines from your resume.',
+      'Separate skills that are demonstrated, present but not communicated effectively, and genuinely missing — backed by exact resume evidence.',
   },
   {
     icon: 'fact_check',
