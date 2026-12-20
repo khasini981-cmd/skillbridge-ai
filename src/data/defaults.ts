@@ -40,132 +40,47 @@ Experience: Academic Data Project — Worked with Excel for college project to c
 Education: B.S. in Information Systems — State University (2026) • Dean's List (3 semesters)`;
 
 export const DEFAULT_ANALYSIS: AnalysisResult = {
-  currentScore: 64,
-  projectedScore: 92,
+  currentScore: 0,
+  projectedScore: 0,
   breakdown: {
     coreSkills: {
-      score: 78,
-      note: 'Strong Python and Excel foundation; missing Power BI and Advanced SQL.',
+      score: 0,
+      note: '',
     },
     experienceRelevance: {
-      score: 65,
-      note: 'Academic reporting aligns well, though business KPI context is limited.',
+      score: 0,
+      note: '',
     },
     projectsProof: {
-      score: 52,
-      note: 'SQL is listed as a skill but lacks a linked query or dashboard project.',
+      score: 0,
+      note: '',
     },
     atsAlignment: {
-      score: 70,
-      note: 'Clean section headers and readable structure; add measurable outcomes.',
+      score: 0,
+      note: '',
     },
   },
   counts: {
-    matched: 8,
-    transferable: 4,
-    weak: 2,
-    missing: 3,
+    matched: 0,
+    transferable: 0,
+    weak: 0,
+    missing: 0,
   },
   skills: {
-    matched: [
-      {
-        name: 'Python & Data Analysis',
-        badge: 'Strong Evidence',
-        evidence: '"Built Python scripts to clean 5,000+ survey rows using pandas."',
-        note: 'Directly satisfies core data wrangling requirements.',
-        importance: 'High — Core daily analytics requirement',
-        recommendedImprovement: 'Keep prominent and link to a reproducible notebook.',
-        actionLabel: 'Action: Keep prominent in Skills & Projects',
-        actionRoute: 'none',
-      },
-      {
-        name: 'Microsoft Excel',
-        badge: 'Strong Evidence',
-        evidence: '"Organized college dataset and computed summary pivot tables."',
-        note: 'Matches spreadsheet modeling criteria.',
-        importance: 'High — Essential for ad-hoc reporting',
-        recommendedImprovement: 'Reframe bullet with clear calculation context.',
-        actionLabel: 'Action: Reframe bullet with specific metrics',
-        actionRoute: 'resume-builder',
-      },
-    ],
-    transferable: [
-      {
-        name: 'Data Visualization',
-        badge: 'From Excel Charts',
-        evidence: '"Presented monthly trend charts in Excel for capstone."',
-        note: 'Charting & KPI storytelling transfer directly to BI tools.',
-        importance: 'High — Translates insights for stakeholders',
-        recommendedImprovement: 'Rebuild trend views in Power BI to prove BI readiness.',
-        actionLabel: 'Action: Apply to Power BI Dashboards →',
-        actionRoute: 'roadmap',
-      },
-      {
-        name: 'Stakeholder Reporting',
-        badge: 'From Lab Briefs',
-        evidence: '"Summarized findings for 12-person research seminar."',
-        note: 'Translating technical numbers into plain summaries fits analyst roles.',
-        importance: 'Medium — Differentiates junior analysts',
-        recommendedImprovement: 'Highlight executive summary framing in Experience.',
-        actionLabel: 'Action: Highlight executive summary framing',
-        actionRoute: 'resume-builder',
-      },
-    ],
-    weak: [
-      {
-        name: 'SQL Queries',
-        badge: 'Mentioned Only',
-        evidence: 'Listed "Basic SQL" under Skills with no project or work bullet.',
-        note: 'Recruiters filter out unsubstantiated tool keywords.',
-        importance: 'Critical — Screened in most Data Analyst interviews',
-        recommendedImprovement: 'Complete and verify the SQL Sales Analysis Dashboard.',
-        actionLabel: 'Action: Build SQL Sales Analysis Dashboard →',
-        actionRoute: 'projects',
-      },
-      {
-        name: 'Data Cleaning',
-        badge: 'Low Detail',
-        evidence: '"Cleaned survey data" lacks volume or method.',
-        note: 'Specify null handling, deduplication, or validation steps.',
-        importance: 'High — Foundational data integrity skill',
-        recommendedImprovement: 'Describe exact cleaning steps used in your project.',
-        actionLabel: 'Action: Refine in Resume Builder →',
-        actionRoute: 'resume-builder',
-      },
-    ],
-    missing: [
-      {
-        name: 'Power BI',
-        badge: 'Not Found',
-        evidence: 'Mentioned 3× in the Data Analyst job description for KPI reporting.',
-        note: 'Required for executive dashboarding and recurring business reporting.',
-        importance: 'High — Explicitly requested by the target JD',
-        recommendedImprovement: 'Follow the Microsoft Learn Power BI path.',
-        actionLabel: 'Action: Start Microsoft Learn Power BI Path →',
-        actionRoute: 'roadmap',
-      },
-      {
-        name: 'Advanced SQL (JOINs & Window Functions)',
-        badge: 'Not Found',
-        evidence: 'Essential for multi-table revenue and cohort analysis.',
-        note: 'Frequently assessed in live technical interviews for junior analysts.',
-        importance: 'High — Core querying capability',
-        recommendedImprovement: 'Complete Step 01 SQL course and submit query evidence.',
-        actionLabel: 'Action: Start Step 01 SQL Course →',
-        actionRoute: 'roadmap',
-      },
-    ],
+    matched: [],
+    transferable: [],
+    weak: [],
+    missing: [],
   },
   reframing: {
-    original: 'Worked with Excel for college project.',
-    improved:
-      'Used Microsoft Excel to organize project data, perform calculations and present findings.',
+    original: '',
+    improved: '',
   },
   fitSummary: {
-    strongest: 'Python data cleaning and Excel quantitative modeling.',
-    transferable: 'Academic trend charting transfers smoothly to BI dashboards.',
-    gaps: 'Power BI and multi-table SQL aggregations lack project evidence.',
-    nextSteps: 'Complete Step 01 SQL course and build the Sales Analysis Dashboard.',
+    strongest: '',
+    transferable: '',
+    gaps: '',
+    nextSteps: '',
   },
 };
 
@@ -307,8 +222,8 @@ export const DEFAULT_PROJECTS: MiniProject[] = [
       'Present findings clearly for non-technical stakeholders.',
     ],
     milestones: [
-      { id: 'm1', text: '1. Understand the dataset (schema, nulls, date range)', completed: true },
-      { id: 'm2', text: '2. Create SQL queries (SELECT, WHERE, JOIN)', completed: true },
+      { id: 'm1', text: '1. Understand the dataset (schema, nulls, date range)', completed: false },
+      { id: 'm2', text: '2. Create SQL queries (SELECT, WHERE, JOIN)', completed: false },
       { id: 'm3', text: '3. Perform aggregations (GROUP BY, HAVING, CASE)', completed: false },
       { id: 'm4', text: '4. Analyze business insights (top 3 growth drivers)', completed: false },
       { id: 'm5', text: '5. Present final results (README + summary chart)', completed: false },
@@ -348,33 +263,9 @@ export const DEFAULT_CHAT_MESSAGES: ChatMessage[] = [
   },
 ];
 
-export const DEFAULT_TIMELINE: TimelineEntry[] = [
-  {
-    id: 't1',
-    title: 'Started SQL Sales Analysis Dashboard',
-    subtitle: 'Completed 2 of 5 milestones (40%)',
-    date: 'Today',
-    isHighlight: true,
-  },
-  {
-    id: 't2',
-    title: 'Sample Data Analyst Baseline Loaded',
-    subtitle: 'Baseline readiness: 64% (Projected: 92%)',
-    date: 'Ready',
-  },
-];
+export const DEFAULT_TIMELINE: TimelineEntry[] = [];
 
-export const DEFAULT_READINESS_HISTORY: ReadinessHistoryEntry[] = [
-  {
-    id: 'rh-baseline',
-    score: 64,
-    projectedScore: 92,
-    delta: 0,
-    reason: 'Initial baseline sample assessment against Data Analyst requirements.',
-    source: 'Baseline',
-    dateLabel: 'Initial',
-  },
-];
+export const DEFAULT_READINESS_HISTORY: ReadinessHistoryEntry[] = [];
 
 export const DEFAULT_ROADMAP_RATIONALE =
   'SQL is sequenced first because it appears in 90% of Data Analyst screens and closes your largest evidence gap (+11%). Power BI follows immediately to turn your existing Excel charting into a modern BI portfolio piece.';
@@ -389,7 +280,7 @@ export const SUGGESTED_COPILOT_QUESTIONS = [
 ];
 
 export const INITIAL_STATE: AppState = {
-  userName: 'Alex Rivera',
+  userName: '',
   userEmail: '',
   photoURL: '',
   experienceLevel: 'Student / Grad',
@@ -400,7 +291,7 @@ export const INITIAL_STATE: AppState = {
   resumeText: '',
   savedResumes: [],
   activeResumeId: null,
-  jobDescription: SAMPLE_JDS['Data Analyst'],
+  jobDescription: '',
   analysis: DEFAULT_ANALYSIS,
   roadmapRationale: DEFAULT_ROADMAP_RATIONALE,
   roadmapCourses: ROADMAP_COURSES,
@@ -409,43 +300,17 @@ export const INITIAL_STATE: AppState = {
   activeProjectId: DEFAULT_PROJECTS[0].id,
   verifiedSkills: [],
   resumeDraft: {
-    name: 'Alex Rivera',
+    name: '',
     email: '',
-    summary:
-      'Information Systems graduate skilled in Python, Microsoft Excel, and quantitative analysis, seeking a Junior Data Analyst role.',
-    skillsLine:
-      'Python (pandas), Microsoft Excel (Pivot Tables, Charts), Data Analysis, Statistics, Basic SQL',
-    experienceTitle: 'Academic Data Research Project',
-    primaryBullet: 'Worked with Excel for college project.',
-    secondaryBullet:
-      'Cleaned 5,000+ survey rows using Python pandas scripts to ensure consistent formatting.',
-    experiences: [
-      {
-        id: 'exp-1',
-        title: 'Academic Data Research Project',
-        bullets: [
-          'Worked with Excel for college project.',
-          'Cleaned 5,000+ survey rows using Python pandas scripts to ensure consistent formatting.',
-        ],
-      },
-    ],
-    projects: [
-      {
-        id: 'proj-unverified-1',
-        title: 'Survey Cleaning & KPI Trend Report',
-        description:
-          'Built summary pivot tables and visual trend charts for a 12-person research seminar.',
-        technologies: ['Python', 'Microsoft Excel'],
-        verified: false,
-      },
-    ],
-    education: [
-      {
-        id: 'edu-1',
-        text: "B.S. in Information Systems — State University (2026) • Dean's List (3 semesters)",
-      },
-    ],
-    achievements: ["Dean's List (3 semesters)"],
+    summary: '',
+    skillsLine: '',
+    experienceTitle: '',
+    primaryBullet: '',
+    secondaryBullet: '',
+    experiences: [],
+    projects: [],
+    education: [],
+    achievements: [],
     projectsAboveEducation: false,
   },
   resumeVersions: [],

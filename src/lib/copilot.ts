@@ -184,10 +184,21 @@ export function buildGreetingMessage(
 ): string {
   const firstName = getFirstName(state.userName);
   const greeting = `${getGreetingTimePrefix()}${firstName ? `, ${firstName}` : ''}!`;
+  const hasAnalysis =
+    effectiveReadiness > 0 ||
+    state.analysis.projectedScore > 0 ||
+    state.analysis.skills.matched.length > 0 ||
+    state.analysis.skills.transferable.length > 0 ||
+    state.analysis.skills.weak.length > 0 ||
+    state.analysis.skills.missing.length > 0;
   const topGap = state.analysis.skills.missing[0]?.name;
-  const gapLine = topGap
-    ? ` Your top missing skill right now is **${topGap}**.`
-    : ' All key skills for your current benchmark are covered.';
+  const statusLine = !hasAnalysis
+    ? `I'm ready for your **${state.targetRole}** goal — upload a resume and run an analysis to see your real score and skill gaps.`
+    : `I'm tuned to your **${state.targetRole}** goal (${effectiveReadiness}% readiness).${
+        topGap
+          ? ` Your top missing skill right now is **${topGap}**.`
+          : ' All key skills for your current benchmark are covered.'
+      }`;
 
   const modePrompt: Record<CopilotMode, string> = {
     coach:
@@ -200,11 +211,7 @@ export function buildGreetingMessage(
       'Tell me where you are stuck on your active mini-project, or ask how to structure evidence for verification.',
   };
 
-  return (
-    `${greeting} I'm your **SkillBridge AI Copilot**.\n\n` +
-    `I'm tuned to your **${state.targetRole}** goal (${effectiveReadiness}% readiness).${gapLine}\n\n` +
-    modePrompt[mode]
-  );
+  return `${greeting} I'm your **SkillBridge AI Copilot**.\n\n${statusLine}\n\n${modePrompt[mode]}`;
 }
 
 export function buildCopilotContext(state: AppState, effectiveReadiness: number) {

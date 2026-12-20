@@ -451,7 +451,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         : INITIAL_STATE.analysis;
       const jobDescription = analysisDoc && typeof analysisDoc.jobDescription === 'string'
         ? analysisDoc.jobDescription
-        : SAMPLE_JDS[profileData.targetRole];
+        : '';
 
       // 3. Roadmap
       const roadmapDoc = roadmapsSnap.docs.find((d) => d.id === 'current')?.data() ?? roadmapsSnap.docs[0]?.data();
@@ -852,11 +852,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const sampleValues = new Set(Object.values(SAMPLE_JDS).map((jd) => jd.trim()));
     setState((prev) => {
       const currentJd = prev.jobDescription.trim();
-      const isSampleOrEmpty = !currentJd || sampleValues.has(currentJd);
+      const isSample = Boolean(currentJd) && sampleValues.has(currentJd);
       return {
         ...prev,
         targetRole: role,
-        jobDescription: isSampleOrEmpty ? SAMPLE_JDS[role] : prev.jobDescription,
+        jobDescription: isSample ? SAMPLE_JDS[role] : prev.jobDescription,
       };
     });
     void persistUserPatch({ targetRole: role });

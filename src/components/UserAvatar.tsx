@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { ALEX_AVATAR_URL } from '../data/defaults';
 
 interface UserAvatarProps {
   name: string;
@@ -15,7 +14,7 @@ export function UserAvatar({
   bordered = false,
 }: UserAvatarProps) {
   const [failed, setFailed] = useState(false);
-  const resolvedSrc = src && src.trim().length > 0 ? src : ALEX_AVATAR_URL;
+  const resolvedSrc = src && src.trim().length > 0 ? src : '';
   const initials = (name || 'SB')
     .split(' ')
     .filter(Boolean)
@@ -24,7 +23,7 @@ export function UserAvatar({
     .slice(0, 2)
     .toUpperCase();
 
-  if (failed) {
+  if (!resolvedSrc || failed) {
     return (
       <span
         aria-label={name}

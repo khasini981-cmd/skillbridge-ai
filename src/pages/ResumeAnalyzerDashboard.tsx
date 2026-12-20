@@ -648,6 +648,13 @@ export function ResumeAnalyzerDashboard() {
     void sendCopilotMessage(copilotInput);
   };
 
+  const hasAnalysis =
+    effectiveReadiness > 0 ||
+    state.analysis.projectedScore > 0 ||
+    state.analysis.skills.matched.length > 0 ||
+    state.analysis.skills.transferable.length > 0 ||
+    state.analysis.skills.weak.length > 0 ||
+    state.analysis.skills.missing.length > 0;
   const potentialDelta = Math.max(0, state.analysis.projectedScore - effectiveReadiness);
 
   const renderSkillAction = (item: SkillItem, fallbackColorClass: string) => {
@@ -1112,9 +1119,15 @@ export function ResumeAnalyzerDashboard() {
               <h2 className="font-headline text-headline-md text-on-surface">
                 Job Readiness Score
               </h2>
-              <span className="px-md py-xs rounded-full bg-success-soft text-on-success-soft text-label-sm tabular-nums whitespace-nowrap">
-                +{potentialDelta}% Potential
-              </span>
+              {hasAnalysis ? (
+                <span className="px-md py-xs rounded-full bg-success-soft text-on-success-soft text-label-sm tabular-nums whitespace-nowrap">
+                  +{potentialDelta}% Potential
+                </span>
+              ) : (
+                <span className="px-md py-xs rounded-full bg-surface-subtle text-on-surface-secondary text-label-sm whitespace-nowrap">
+                  Awaiting analysis
+                </span>
+              )}
             </div>
 
             <div className="flex flex-col sm:flex-row items-center gap-xl py-sm">
@@ -1128,34 +1141,44 @@ export function ResumeAnalyzerDashboard() {
                     strokeWidth="10"
                     fill="none"
                   />
-                  <circle
-                    cx="60"
-                    cy="60"
-                    r="50"
-                    stroke="#EEF2FF"
-                    strokeWidth="10"
-                    fill="none"
-                    strokeDasharray="314"
-                    strokeDashoffset={314 * (1 - state.analysis.projectedScore / 100)}
-                  />
-                  <circle
-                    cx="60"
-                    cy="60"
-                    r="50"
-                    stroke="#4F46E5"
-                    strokeWidth="10"
-                    fill="none"
-                    strokeLinecap="round"
-                    strokeDasharray="314"
-                    strokeDashoffset={314 * (1 - effectiveReadiness / 100)}
-                    className="transition-all duration-500"
-                  />
+                  {hasAnalysis && (
+                    <>
+                      <circle
+                        cx="60"
+                        cy="60"
+                        r="50"
+                        stroke="#EEF2FF"
+                        strokeWidth="10"
+                        fill="none"
+                        strokeDasharray="314"
+                        strokeDashoffset={314 * (1 - state.analysis.projectedScore / 100)}
+                      />
+                      <circle
+                        cx="60"
+                        cy="60"
+                        r="50"
+                        stroke="#4F46E5"
+                        strokeWidth="10"
+                        fill="none"
+                        strokeLinecap="round"
+                        strokeDasharray="314"
+                        strokeDashoffset={314 * (1 - effectiveReadiness / 100)}
+                        className="transition-all duration-500"
+                      />
+                    </>
+                  )}
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="font-headline text-display-lg text-on-surface tabular-nums">
-                    {effectiveReadiness}%
+                  <span
+                    className={`font-headline text-display-lg tabular-nums ${
+                      hasAnalysis ? 'text-on-surface' : 'text-on-surface-muted'
+                    }`}
+                  >
+                    {hasAnalysis ? `${effectiveReadiness}%` : '—'}
                   </span>
-                  <span className="font-body text-label-sm text-on-surface-secondary">Current</span>
+                  <span className="font-body text-label-sm text-on-surface-secondary">
+                    {hasAnalysis ? 'Current' : 'Readiness'}
+                  </span>
                 </div>
               </div>
 
@@ -1165,7 +1188,7 @@ export function ResumeAnalyzerDashboard() {
                     Current Readiness
                   </span>
                   <span className="font-headline text-headline-sm text-on-surface tabular-nums">
-                    {effectiveReadiness}%
+                    {hasAnalysis ? `${effectiveReadiness}%` : '—'}
                   </span>
                 </div>
                 <div className="p-md rounded-md bg-primary-soft flex items-center justify-between">
@@ -1173,7 +1196,7 @@ export function ResumeAnalyzerDashboard() {
                     Projected Readiness
                   </span>
                   <span className="font-headline text-headline-sm text-on-primary-soft tabular-nums">
-                    {state.analysis.projectedScore}%
+                    {hasAnalysis ? `${state.analysis.projectedScore}%` : '—'}
                   </span>
                 </div>
                 <div className="p-md rounded-md bg-success-soft flex items-center justify-between">
@@ -1181,17 +1204,23 @@ export function ResumeAnalyzerDashboard() {
                     Potential Improvement
                   </span>
                   <span className="font-headline text-headline-sm text-on-success-soft tabular-nums">
-                    +{potentialDelta}%
+                    {hasAnalysis ? `+${potentialDelta}%` : '—'}
                   </span>
                 </div>
               </div>
             </div>
 
             <p className="font-body text-body-sm text-on-surface-secondary pt-md border-t border-outline">
-              Baseline semantic score ({readiness.baseScore}%) + unique verified project skills (+
-              {readiness.verifiedSkillBonus}%) = <strong>{readiness.currentScore}%</strong>.
-              Completing a course tracks learning only and does not increase this score. Readiness
-              is an evidence indicator—never a hiring probability.
+              {hasAnalysis ? (
+                <>
+                  Baseline semantic score ({readiness.baseScore}%) + unique verified project skills
+                  (+{readiness.verifiedSkillBonus}%) = <strong>{readiness.currentScore}%</strong>.
+                  Completing a course tracks learning only and does not increase this score.
+                  Readiness is an evidence indicator—never a hiring probability.
+                </>
+              ) : (
+                'Upload or paste your resume, add a target job description, and click Analyze My Resume to calculate your evidence-based readiness score.'
+              )}
             </p>
           </article>
 
@@ -1210,18 +1239,24 @@ export function ResumeAnalyzerDashboard() {
               <div>
                 <div className="flex justify-between items-center mb-xs">
                   <span className="font-body text-label-lg text-on-surface">Core Skills</span>
-                  <span className="font-body text-label-lg text-primary tabular-nums">
-                    {effectiveBreakdown.coreSkills.score}%
+                  <span
+                    className={`font-body text-label-lg tabular-nums ${
+                      hasAnalysis ? 'text-primary' : 'text-on-surface-muted'
+                    }`}
+                  >
+                    {hasAnalysis ? `${effectiveBreakdown.coreSkills.score}%` : '—'}
                   </span>
                 </div>
                 <div className="w-full h-2.5 rounded-full bg-surface-subtle overflow-hidden mb-xs">
-                  <div
-                    className="h-full bg-primary rounded-full transition-all duration-500"
-                    style={{ width: `${effectiveBreakdown.coreSkills.score}%` }}
-                  />
+                  {hasAnalysis && (
+                    <div
+                      className="h-full bg-primary rounded-full transition-all duration-500"
+                      style={{ width: `${effectiveBreakdown.coreSkills.score}%` }}
+                    />
+                  )}
                 </div>
                 <p className="font-body text-body-sm text-on-surface-secondary">
-                  {effectiveBreakdown.coreSkills.note}
+                  {effectiveBreakdown.coreSkills.note || 'Run an analysis to evaluate this signal.'}
                 </p>
               </div>
 
@@ -1230,18 +1265,25 @@ export function ResumeAnalyzerDashboard() {
                   <span className="font-body text-label-lg text-on-surface">
                     Experience Relevance
                   </span>
-                  <span className="font-body text-label-lg text-on-secondary-soft tabular-nums">
-                    {effectiveBreakdown.experienceRelevance.score}%
+                  <span
+                    className={`font-body text-label-lg tabular-nums ${
+                      hasAnalysis ? 'text-on-secondary-soft' : 'text-on-surface-muted'
+                    }`}
+                  >
+                    {hasAnalysis ? `${effectiveBreakdown.experienceRelevance.score}%` : '—'}
                   </span>
                 </div>
                 <div className="w-full h-2.5 rounded-full bg-surface-subtle overflow-hidden mb-xs">
-                  <div
-                    className="h-full bg-secondary rounded-full transition-all duration-500"
-                    style={{ width: `${effectiveBreakdown.experienceRelevance.score}%` }}
-                  />
+                  {hasAnalysis && (
+                    <div
+                      className="h-full bg-secondary rounded-full transition-all duration-500"
+                      style={{ width: `${effectiveBreakdown.experienceRelevance.score}%` }}
+                    />
+                  )}
                 </div>
                 <p className="font-body text-body-sm text-on-surface-secondary">
-                  {effectiveBreakdown.experienceRelevance.note}
+                  {effectiveBreakdown.experienceRelevance.note ||
+                    'Run an analysis to evaluate this signal.'}
                 </p>
               </div>
 
@@ -1250,36 +1292,50 @@ export function ResumeAnalyzerDashboard() {
                   <span className="font-body text-label-lg text-on-surface">
                     Projects &amp; Proof
                   </span>
-                  <span className="font-body text-label-lg text-on-warning-soft tabular-nums">
-                    {effectiveBreakdown.projectsProof.score}%
+                  <span
+                    className={`font-body text-label-lg tabular-nums ${
+                      hasAnalysis ? 'text-on-warning-soft' : 'text-on-surface-muted'
+                    }`}
+                  >
+                    {hasAnalysis ? `${effectiveBreakdown.projectsProof.score}%` : '—'}
                   </span>
                 </div>
                 <div className="w-full h-2.5 rounded-full bg-surface-subtle overflow-hidden mb-xs">
-                  <div
-                    className="h-full bg-warning rounded-full transition-all duration-500"
-                    style={{ width: `${effectiveBreakdown.projectsProof.score}%` }}
-                  />
+                  {hasAnalysis && (
+                    <div
+                      className="h-full bg-warning rounded-full transition-all duration-500"
+                      style={{ width: `${effectiveBreakdown.projectsProof.score}%` }}
+                    />
+                  )}
                 </div>
                 <p className="font-body text-body-sm text-on-surface-secondary">
-                  {effectiveBreakdown.projectsProof.note}
+                  {effectiveBreakdown.projectsProof.note ||
+                    'Run an analysis to evaluate this signal.'}
                 </p>
               </div>
 
               <div>
                 <div className="flex justify-between items-center mb-xs">
                   <span className="font-body text-label-lg text-on-surface">ATS Alignment</span>
-                  <span className="font-body text-label-lg text-on-success-soft tabular-nums">
-                    {effectiveBreakdown.atsAlignment.score}%
+                  <span
+                    className={`font-body text-label-lg tabular-nums ${
+                      hasAnalysis ? 'text-on-success-soft' : 'text-on-surface-muted'
+                    }`}
+                  >
+                    {hasAnalysis ? `${effectiveBreakdown.atsAlignment.score}%` : '—'}
                   </span>
                 </div>
                 <div className="w-full h-2.5 rounded-full bg-surface-subtle overflow-hidden mb-xs">
-                  <div
-                    className="h-full bg-success rounded-full transition-all duration-500"
-                    style={{ width: `${effectiveBreakdown.atsAlignment.score}%` }}
-                  />
+                  {hasAnalysis && (
+                    <div
+                      className="h-full bg-success rounded-full transition-all duration-500"
+                      style={{ width: `${effectiveBreakdown.atsAlignment.score}%` }}
+                    />
+                  )}
                 </div>
                 <p className="font-body text-body-sm text-on-surface-secondary">
-                  {effectiveBreakdown.atsAlignment.note}
+                  {effectiveBreakdown.atsAlignment.note ||
+                    'Run an analysis to evaluate this signal.'}
                 </p>
               </div>
             </div>
@@ -1315,33 +1371,41 @@ export function ResumeAnalyzerDashboard() {
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-xs px-md py-xs rounded-full bg-success-soft text-on-success-soft text-label-sm">
                   <span className="w-1.5 h-1.5 rounded-full bg-success" />
-                  MATCHED ({state.analysis.skills.matched.length})
+                  {hasAnalysis ? `MATCHED (${state.analysis.skills.matched.length})` : 'MATCHED'}
                 </span>
                 <span className="text-body-sm text-on-surface-secondary">Verified in resume</span>
               </div>
               <div className="flex flex-col gap-md">
-                {state.analysis.skills.matched.map((item) => (
-                  <div
-                    key={item.name}
-                    className="p-md rounded-md bg-surface border border-outline flex flex-col gap-xs"
-                  >
-                    <div className="flex items-center justify-between gap-sm">
-                      <span className="font-headline text-headline-sm text-on-surface">
-                        {item.name}
-                      </span>
-                      <span className="text-label-sm text-on-success-soft bg-success-soft px-sm py-xs rounded-full shrink-0">
-                        {item.badge}
-                      </span>
+                {state.analysis.skills.matched.length === 0 ? (
+                  <p className="text-body-sm text-on-surface-muted p-md rounded-md bg-surface border border-dashed border-outline">
+                    {hasAnalysis
+                      ? 'No strongly matched skills detected in this analysis.'
+                      : 'Matched skills with exact resume evidence appear after analysis.'}
+                  </p>
+                ) : (
+                  state.analysis.skills.matched.map((item) => (
+                    <div
+                      key={item.name}
+                      className="p-md rounded-md bg-surface border border-outline flex flex-col gap-xs"
+                    >
+                      <div className="flex items-center justify-between gap-sm">
+                        <span className="font-headline text-headline-sm text-on-surface">
+                          {item.name}
+                        </span>
+                        <span className="text-label-sm text-on-success-soft bg-success-soft px-sm py-xs rounded-full shrink-0">
+                          {item.badge}
+                        </span>
+                      </div>
+                      <p className="text-body-sm text-on-surface-secondary">
+                        <strong>Evidence:</strong> {item.evidence}
+                      </p>
+                      <p className="text-body-sm text-on-surface-secondary">
+                        <strong>AI Note:</strong> {item.note}
+                      </p>
+                      {renderSkillAction(item, 'text-on-success-soft')}
                     </div>
-                    <p className="text-body-sm text-on-surface-secondary">
-                      <strong>Evidence:</strong> {item.evidence}
-                    </p>
-                    <p className="text-body-sm text-on-surface-secondary">
-                      <strong>AI Note:</strong> {item.note}
-                    </p>
-                    {renderSkillAction(item, 'text-on-success-soft')}
-                  </div>
-                ))}
+                  ))
+                )}
               </div>
             </article>
 
@@ -1350,33 +1414,43 @@ export function ResumeAnalyzerDashboard() {
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-xs px-md py-xs rounded-full bg-secondary-soft text-on-secondary-soft text-label-sm">
                   <span className="w-1.5 h-1.5 rounded-full bg-secondary" />
-                  TRANSFERABLE ({state.analysis.skills.transferable.length})
+                  {hasAnalysis
+                    ? `TRANSFERABLE (${state.analysis.skills.transferable.length})`
+                    : 'TRANSFERABLE'}
                 </span>
                 <span className="text-body-sm text-on-surface-secondary">Bridgeable experience</span>
               </div>
               <div className="flex flex-col gap-md">
-                {state.analysis.skills.transferable.map((item) => (
-                  <div
-                    key={item.name}
-                    className="p-md rounded-md bg-surface border border-outline flex flex-col gap-xs"
-                  >
-                    <div className="flex items-center justify-between gap-sm">
-                      <span className="font-headline text-headline-sm text-on-surface">
-                        {item.name}
-                      </span>
-                      <span className="text-label-sm text-on-secondary-soft bg-secondary-soft px-sm py-xs rounded-full shrink-0">
-                        {item.badge}
-                      </span>
+                {state.analysis.skills.transferable.length === 0 ? (
+                  <p className="text-body-sm text-on-surface-muted p-md rounded-md bg-surface border border-dashed border-outline">
+                    {hasAnalysis
+                      ? 'No transferable skills flagged in this analysis.'
+                      : 'Transferable skills bridged from related experience appear after analysis.'}
+                  </p>
+                ) : (
+                  state.analysis.skills.transferable.map((item) => (
+                    <div
+                      key={item.name}
+                      className="p-md rounded-md bg-surface border border-outline flex flex-col gap-xs"
+                    >
+                      <div className="flex items-center justify-between gap-sm">
+                        <span className="font-headline text-headline-sm text-on-surface">
+                          {item.name}
+                        </span>
+                        <span className="text-label-sm text-on-secondary-soft bg-secondary-soft px-sm py-xs rounded-full shrink-0">
+                          {item.badge}
+                        </span>
+                      </div>
+                      <p className="text-body-sm text-on-surface-secondary">
+                        <strong>Evidence:</strong> {item.evidence}
+                      </p>
+                      <p className="text-body-sm text-on-surface-secondary">
+                        <strong>AI Note:</strong> {item.note}
+                      </p>
+                      {renderSkillAction(item, 'text-on-secondary-soft')}
                     </div>
-                    <p className="text-body-sm text-on-surface-secondary">
-                      <strong>Evidence:</strong> {item.evidence}
-                    </p>
-                    <p className="text-body-sm text-on-surface-secondary">
-                      <strong>AI Note:</strong> {item.note}
-                    </p>
-                    {renderSkillAction(item, 'text-on-secondary-soft')}
-                  </div>
-                ))}
+                  ))
+                )}
               </div>
             </article>
 
@@ -1385,43 +1459,51 @@ export function ResumeAnalyzerDashboard() {
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-xs px-md py-xs rounded-full bg-warning-soft text-on-warning-soft text-label-sm">
                   <span className="w-1.5 h-1.5 rounded-full bg-warning" />
-                  WEAK ({state.analysis.skills.weak.length})
+                  {hasAnalysis ? `WEAK (${state.analysis.skills.weak.length})` : 'WEAK'}
                 </span>
                 <span className="text-body-sm text-on-surface-secondary">Needs project proof</span>
               </div>
               <div className="flex flex-col gap-md">
-                {state.analysis.skills.weak.map((item) => (
-                  <div
-                    key={item.name}
-                    className="p-md rounded-md bg-surface border border-outline flex flex-col gap-xs"
-                  >
-                    <div className="flex items-center justify-between gap-sm">
-                      <span className="font-headline text-headline-sm text-on-surface">
-                        {item.name}
-                      </span>
-                      <span className="text-label-sm text-on-warning-soft bg-warning-soft px-sm py-xs rounded-full shrink-0">
-                        {item.badge}
-                      </span>
+                {state.analysis.skills.weak.length === 0 ? (
+                  <p className="text-body-sm text-on-surface-muted p-md rounded-md bg-surface border border-dashed border-outline">
+                    {hasAnalysis
+                      ? 'No weak or unsupported skill mentions flagged.'
+                      : 'Skills mentioned without enough project proof appear after analysis.'}
+                  </p>
+                ) : (
+                  state.analysis.skills.weak.map((item) => (
+                    <div
+                      key={item.name}
+                      className="p-md rounded-md bg-surface border border-outline flex flex-col gap-xs"
+                    >
+                      <div className="flex items-center justify-between gap-sm">
+                        <span className="font-headline text-headline-sm text-on-surface">
+                          {item.name}
+                        </span>
+                        <span className="text-label-sm text-on-warning-soft bg-warning-soft px-sm py-xs rounded-full shrink-0">
+                          {item.badge}
+                        </span>
+                      </div>
+                      <p className="text-body-sm text-on-surface-secondary">
+                        <strong>Evidence:</strong> {item.evidence}
+                      </p>
+                      <p className="text-body-sm text-on-surface-secondary">
+                        <strong>AI Note:</strong> {item.note}
+                      </p>
+                      {item.importance && (
+                        <p className="text-body-sm text-on-surface-secondary">
+                          <strong>Importance:</strong> {item.importance}
+                        </p>
+                      )}
+                      {item.recommendedImprovement && (
+                        <p className="text-body-sm text-on-surface-secondary">
+                          <strong>Next Step:</strong> {item.recommendedImprovement}
+                        </p>
+                      )}
+                      {renderSkillAction(item, 'text-on-warning-soft')}
                     </div>
-                    <p className="text-body-sm text-on-surface-secondary">
-                      <strong>Evidence:</strong> {item.evidence}
-                    </p>
-                    <p className="text-body-sm text-on-surface-secondary">
-                      <strong>AI Note:</strong> {item.note}
-                    </p>
-                    {item.importance && (
-                      <p className="text-body-sm text-on-surface-secondary">
-                        <strong>Importance:</strong> {item.importance}
-                      </p>
-                    )}
-                    {item.recommendedImprovement && (
-                      <p className="text-body-sm text-on-surface-secondary">
-                        <strong>Next Step:</strong> {item.recommendedImprovement}
-                      </p>
-                    )}
-                    {renderSkillAction(item, 'text-on-warning-soft')}
-                  </div>
-                ))}
+                  ))
+                )}
               </div>
             </article>
 
@@ -1430,42 +1512,50 @@ export function ResumeAnalyzerDashboard() {
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-xs px-md py-xs rounded-full bg-error-soft text-on-error-soft text-label-sm">
                   <span className="w-1.5 h-1.5 rounded-full bg-error" />
-                  MISSING ({state.analysis.skills.missing.length})
+                  {hasAnalysis ? `MISSING (${state.analysis.skills.missing.length})` : 'MISSING'}
                 </span>
                 <span className="text-body-sm text-on-surface-secondary">
                   Required by target role
                 </span>
               </div>
               <div className="flex flex-col gap-md">
-                {state.analysis.skills.missing.map((item) => (
-                  <div
-                    key={item.name}
-                    className="p-md rounded-md bg-surface border border-outline flex flex-col gap-xs"
-                  >
-                    <div className="flex items-center justify-between gap-sm">
-                      <span className="font-headline text-headline-sm text-on-surface">
-                        {item.name}
-                      </span>
-                      <span className="text-label-sm text-on-error-soft bg-error-soft px-sm py-xs rounded-full shrink-0">
-                        {item.badge}
-                      </span>
+                {state.analysis.skills.missing.length === 0 ? (
+                  <p className="text-body-sm text-on-surface-muted p-md rounded-md bg-surface border border-dashed border-outline">
+                    {hasAnalysis
+                      ? 'No missing required skills detected in this analysis.'
+                      : 'Required role skills missing from your resume appear after analysis.'}
+                  </p>
+                ) : (
+                  state.analysis.skills.missing.map((item) => (
+                    <div
+                      key={item.name}
+                      className="p-md rounded-md bg-surface border border-outline flex flex-col gap-xs"
+                    >
+                      <div className="flex items-center justify-between gap-sm">
+                        <span className="font-headline text-headline-sm text-on-surface">
+                          {item.name}
+                        </span>
+                        <span className="text-label-sm text-on-error-soft bg-error-soft px-sm py-xs rounded-full shrink-0">
+                          {item.badge}
+                        </span>
+                      </div>
+                      <p className="text-body-sm text-on-surface-secondary">
+                        <strong>Why it matters:</strong> {item.evidence}
+                      </p>
+                      {item.importance && (
+                        <p className="text-body-sm text-on-surface-secondary">
+                          <strong>Importance:</strong> {item.importance}
+                        </p>
+                      )}
+                      {item.recommendedImprovement && (
+                        <p className="text-body-sm text-on-surface-secondary">
+                          <strong>Recommended:</strong> {item.recommendedImprovement}
+                        </p>
+                      )}
+                      {renderSkillAction(item, 'text-on-error-soft')}
                     </div>
-                    <p className="text-body-sm text-on-surface-secondary">
-                      <strong>Why it matters:</strong> {item.evidence}
-                    </p>
-                    {item.importance && (
-                      <p className="text-body-sm text-on-surface-secondary">
-                        <strong>Importance:</strong> {item.importance}
-                      </p>
-                    )}
-                    {item.recommendedImprovement && (
-                      <p className="text-body-sm text-on-surface-secondary">
-                        <strong>Recommended:</strong> {item.recommendedImprovement}
-                      </p>
-                    )}
-                    {renderSkillAction(item, 'text-on-error-soft')}
-                  </div>
-                ))}
+                  ))
+                )}
               </div>
             </article>
           </div>
@@ -1497,14 +1587,19 @@ export function ResumeAnalyzerDashboard() {
               </span>
               <select
                 value={selectedOriginalBullet}
+                disabled={candidateSentences.length === 0}
                 onChange={(e) => setSelectedOriginalBullet(e.target.value)}
-                className="w-full rounded-md border border-outline bg-surface text-on-surface text-body-sm px-md py-sm focus:border-primary focus:outline-none"
+                className="w-full rounded-md border border-outline bg-surface text-on-surface text-body-sm px-md py-sm focus:border-primary focus:outline-none disabled:opacity-60"
               >
-                {candidateSentences.map((sentence) => (
-                  <option key={sentence} value={sentence}>
-                    {sentence.length > 100 ? `${sentence.slice(0, 100)}…` : sentence}
-                  </option>
-                ))}
+                {candidateSentences.length === 0 ? (
+                  <option value="">No resume sentences loaded yet</option>
+                ) : (
+                  candidateSentences.map((sentence) => (
+                    <option key={sentence} value={sentence}>
+                      {sentence.length > 100 ? `${sentence.slice(0, 100)}…` : sentence}
+                    </option>
+                  ))
+                )}
               </select>
             </label>
 
@@ -1514,7 +1609,9 @@ export function ResumeAnalyzerDashboard() {
                   ORIGINAL BULLET
                 </span>
                 <p className="font-body text-body-md text-on-surface-secondary">
-                  &ldquo;{selectedOriginalBullet}&rdquo;
+                  {selectedOriginalBullet
+                    ? `"${selectedOriginalBullet}"`
+                    : 'Upload a resume or run an analysis to select a sentence.'}
                 </p>
               </div>
               <div className="p-lg rounded-md bg-primary-soft border border-outline flex flex-col gap-xs">
@@ -1530,7 +1627,9 @@ export function ResumeAnalyzerDashboard() {
                   />
                 ) : (
                   <p className="font-body text-body-md text-on-primary-soft">
-                    &ldquo;{draftImprovedBullet}&rdquo;
+                    {draftImprovedBullet
+                      ? `"${draftImprovedBullet}"`
+                      : 'Reframed suggestions will appear here after analysis or AI refresh.'}
                   </p>
                 )}
               </div>
@@ -1586,36 +1685,39 @@ export function ResumeAnalyzerDashboard() {
             <div className="flex flex-wrap items-center gap-md pt-xs">
               <button
                 type="button"
+                disabled={!draftImprovedBullet.trim()}
                 onClick={() => {
                   setEditingBullet(false);
                   void acceptReframing(draftImprovedBullet);
                 }}
-                className="px-lg py-sm rounded-md bg-primary text-on-primary hover:bg-primary-hover text-label-lg cursor-pointer"
+                className="px-lg py-sm rounded-md bg-primary text-on-primary hover:bg-primary-hover text-label-lg cursor-pointer disabled:opacity-50"
               >
                 Accept Suggestion
               </button>
               <button
                 type="button"
+                disabled={!draftImprovedBullet.trim() && !selectedOriginalBullet.trim()}
                 onClick={() => setEditingBullet((prev) => !prev)}
-                className="px-lg py-sm rounded-md bg-surface-card border border-outline text-on-surface hover:bg-surface-subtle text-label-lg cursor-pointer"
+                className="px-lg py-sm rounded-md bg-surface-card border border-outline text-on-surface hover:bg-surface-subtle text-label-lg cursor-pointer disabled:opacity-50"
               >
                 {editingBullet ? 'Preview' : 'Edit'}
               </button>
               <button
                 type="button"
+                disabled={!selectedOriginalBullet.trim()}
                 onClick={() => {
                   setEditingBullet(false);
                   rejectReframing(selectedOriginalBullet);
                 }}
-                className="px-lg py-sm rounded-md bg-surface-card border border-outline text-on-error-soft hover:bg-error-soft text-label-lg cursor-pointer"
+                className="px-lg py-sm rounded-md bg-surface-card border border-outline text-on-error-soft hover:bg-error-soft text-label-lg cursor-pointer disabled:opacity-50"
               >
                 Reject
               </button>
               <button
                 type="button"
-                disabled={rewriting}
+                disabled={rewriting || !selectedOriginalBullet.trim()}
                 onClick={() => void handleGenerateRewrite()}
-                className="px-lg py-sm rounded-md bg-surface-subtle text-on-primary-soft hover:bg-primary-soft text-label-md cursor-pointer disabled:opacity-60"
+                className="px-lg py-sm rounded-md bg-surface-subtle text-on-primary-soft hover:bg-primary-soft text-label-md cursor-pointer disabled:opacity-50"
               >
                 {rewriting ? 'Reframing...' : 'Refresh with AI'}
               </button>
@@ -1724,7 +1826,7 @@ export function ResumeAnalyzerDashboard() {
                 </span>
                 <span>
                   <strong className="text-on-surface">Strongest qualifications:</strong>{' '}
-                  {state.analysis.fitSummary.strongest}
+                  {state.analysis.fitSummary.strongest || 'Pending resume analysis.'}
                 </span>
               </li>
               <li className="flex items-start gap-sm">
@@ -1736,7 +1838,7 @@ export function ResumeAnalyzerDashboard() {
                 </span>
                 <span>
                   <strong className="text-on-surface">Transferable skills:</strong>{' '}
-                  {state.analysis.fitSummary.transferable}
+                  {state.analysis.fitSummary.transferable || 'Pending resume analysis.'}
                 </span>
               </li>
               <li className="flex items-start gap-sm">
@@ -1748,7 +1850,7 @@ export function ResumeAnalyzerDashboard() {
                 </span>
                 <span>
                   <strong className="text-on-surface">Important skill gaps:</strong>{' '}
-                  {state.analysis.fitSummary.gaps}
+                  {state.analysis.fitSummary.gaps || 'Pending resume analysis.'}
                 </span>
               </li>
               <li className="flex items-start gap-sm">
@@ -1760,7 +1862,8 @@ export function ResumeAnalyzerDashboard() {
                 </span>
                 <span>
                   <strong className="text-on-surface">Recommended next steps:</strong>{' '}
-                  {state.analysis.fitSummary.nextSteps}
+                  {state.analysis.fitSummary.nextSteps ||
+                    'Upload your resume and click Analyze My Resume to see next steps.'}
                 </span>
               </li>
             </ul>

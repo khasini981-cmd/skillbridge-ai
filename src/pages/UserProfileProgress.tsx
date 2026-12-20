@@ -60,7 +60,9 @@ export function UserProfileProgress() {
             <div className="px-lg py-sm rounded-md bg-primary-soft text-center">
               <span className="block text-label-sm text-on-primary-soft">Current Readiness</span>
               <span className="font-headline text-headline-lg text-on-primary-soft tabular-nums">
-                {effectiveReadiness}%
+                {effectiveReadiness > 0 || state.readinessHistory.length > 0
+                  ? `${effectiveReadiness}%`
+                  : '—'}
               </span>
             </div>
             <button
@@ -121,35 +123,42 @@ export function UserProfileProgress() {
               Transparent log of how your readiness score changed based on semantic analyses and
               evaluated project evidence. Never a hiring probability.
             </p>
-            <div className="flex flex-col gap-sm">
-              {state.readinessHistory.map((entry) => (
-                <div
-                  key={entry.id}
-                  className="p-md rounded-md bg-surface border border-outline flex items-center justify-between gap-md"
-                >
-                  <div className="min-w-0">
-                    <p className="text-label-md text-on-surface">{entry.source}</p>
-                    <p className="text-body-sm text-on-surface-secondary">{entry.reason}</p>
+            {state.readinessHistory.length === 0 ? (
+              <p className="text-body-sm text-on-surface-secondary">
+                No analysis runs yet. Analyze your resume against a job description to start
+                tracking score changes.
+              </p>
+            ) : (
+              <div className="flex flex-col gap-sm">
+                {state.readinessHistory.map((entry) => (
+                  <div
+                    key={entry.id}
+                    className="p-md rounded-md bg-surface border border-outline flex items-center justify-between gap-md"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-label-md text-on-surface">{entry.source}</p>
+                      <p className="text-body-sm text-on-surface-secondary">{entry.reason}</p>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <p className="font-headline text-headline-sm text-on-surface tabular-nums">
+                        {entry.score}%
+                      </p>
+                      <p
+                        className={`text-label-sm tabular-nums ${
+                          entry.delta > 0
+                            ? 'text-on-success-soft'
+                            : entry.delta < 0
+                            ? 'text-on-error-soft'
+                            : 'text-on-surface-secondary'
+                        }`}
+                      >
+                        {entry.delta > 0 ? `+${entry.delta}%` : `${entry.delta}%`} • {entry.dateLabel}
+                      </p>
+                    </div>
                   </div>
-                  <div className="text-right shrink-0">
-                    <p className="font-headline text-headline-sm text-on-surface tabular-nums">
-                      {entry.score}%
-                    </p>
-                    <p
-                      className={`text-label-sm tabular-nums ${
-                        entry.delta > 0
-                          ? 'text-on-success-soft'
-                          : entry.delta < 0
-                          ? 'text-on-error-soft'
-                          : 'text-on-surface-secondary'
-                      }`}
-                    >
-                      {entry.delta > 0 ? `+${entry.delta}%` : `${entry.delta}%`} • {entry.dateLabel}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </article>
 
           <article className="lg:col-span-5 bg-surface-card border border-outline rounded-lg p-xl shadow-sm flex flex-col gap-md">
@@ -184,26 +193,33 @@ export function UserProfileProgress() {
             <h2 className="font-headline text-headline-md text-on-surface">
               Career Improvement Timeline
             </h2>
-            <div className="flex flex-col gap-md">
-              {state.timeline.map((entry) => (
-                <div
-                  key={entry.id}
-                  className="p-md rounded-md bg-surface border border-outline flex items-center justify-between gap-md"
-                >
-                  <div>
-                    <p className="text-label-lg text-on-surface">{entry.title}</p>
-                    <p className="text-body-sm text-on-surface-secondary">{entry.subtitle}</p>
-                  </div>
-                  <span
-                    className={`text-label-sm shrink-0 ${
-                      entry.isHighlight ? 'text-primary' : 'text-on-surface-secondary'
-                    }`}
+            {state.timeline.length === 0 ? (
+              <p className="text-body-sm text-on-surface-secondary">
+                No activity recorded yet. Upload a resume, analyze a role, or submit a mini-project
+                to build your timeline.
+              </p>
+            ) : (
+              <div className="flex flex-col gap-md">
+                {state.timeline.map((entry) => (
+                  <div
+                    key={entry.id}
+                    className="p-md rounded-md bg-surface border border-outline flex items-center justify-between gap-md"
                   >
-                    {entry.date}
-                  </span>
-                </div>
-              ))}
-            </div>
+                    <div>
+                      <p className="text-label-lg text-on-surface">{entry.title}</p>
+                      <p className="text-body-sm text-on-surface-secondary">{entry.subtitle}</p>
+                    </div>
+                    <span
+                      className={`text-label-sm shrink-0 ${
+                        entry.isHighlight ? 'text-primary' : 'text-on-surface-secondary'
+                      }`}
+                    >
+                      {entry.date}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
           </article>
 
           <article
