@@ -1,0 +1,8 @@
+{
+  "name": "Remix Resume",
+  "description": "AI-powered resume intelligence platform for context-aware analysis, skill-gap mapping, authentic bullet rewriting, free learning roadmaps, and guided mini-projects.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
