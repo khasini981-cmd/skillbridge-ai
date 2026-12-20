@@ -77,8 +77,6 @@ export function LandingPage() {
   const {
     navigate,
     state,
-    effectiveReadiness,
-    effectiveBreakdown,
     user,
     signInWithGoogle,
     authLoading,
@@ -317,7 +315,7 @@ export function LandingPage() {
               </div>
             </div>
 
-            {/* Right: Floating Dashboard Preview */}
+            {/* Right: Neutral Dashboard Preview */}
             <div className="lg:col-span-6 relative">
               <div className="bg-surface-card border border-outline rounded-xl p-xl lg:p-2xl shadow-lg flex flex-col gap-xl">
                 {/* Preview Header */}
@@ -330,20 +328,19 @@ export function LandingPage() {
                     </div>
                     <div className="min-w-0">
                       <p className="font-body text-label-lg text-on-surface truncate">
-                        {state.targetRole} Readiness
+                        Role Readiness Overview
                       </p>
                       <p className="font-body text-body-sm text-on-surface-secondary truncate">
-                        {state.resumeFileName ?? 'Alex_Rivera_Resume.pdf'}
+                        Upload a resume to begin analysis
                       </p>
                     </div>
                   </div>
-                  <span className="inline-flex items-center gap-xs px-md py-xs rounded-full bg-success-soft text-on-success-soft tabular-nums shrink-0 whitespace-nowrap">
+                  <span className="inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-subtle text-on-surface-secondary shrink-0 whitespace-nowrap">
                     <span className="material-symbols-outlined text-label-md" aria-hidden="true">
-                      trending_up
+                      pending
                     </span>
                     <span className="font-body text-label-sm">
-                      +{Math.max(0, state.analysis.projectedScore - effectiveReadiness)}% potential
-                      improvement
+                      Awaiting resume
                     </span>
                   </span>
                 </div>
@@ -362,40 +359,19 @@ export function LandingPage() {
                           strokeWidth="10"
                           fill="none"
                         />
-                        <circle
-                          cx="60"
-                          cy="60"
-                          r="50"
-                          stroke="#EEF2FF"
-                          strokeWidth="10"
-                          fill="none"
-                          strokeDasharray="314"
-                          strokeDashoffset={314 * (1 - state.analysis.projectedScore / 100)}
-                        />
-                        <circle
-                          cx="60"
-                          cy="60"
-                          r="50"
-                          stroke="#4F46E5"
-                          strokeWidth="10"
-                          fill="none"
-                          strokeLinecap="round"
-                          strokeDasharray="314"
-                          strokeDashoffset={314 * (1 - effectiveReadiness / 100)}
-                        />
                       </svg>
                       <div className="absolute inset-0 flex flex-col items-center justify-center">
-                        <span className="font-headline text-headline-lg text-on-surface tabular-nums">
-                          {effectiveReadiness}%
+                        <span className="font-headline text-headline-lg text-on-surface-muted tabular-nums">
+                          —
                         </span>
                         <span className="font-body text-label-sm text-on-surface-secondary">
                           Readiness
                         </span>
                       </div>
                     </div>
-                    <div className="mt-md flex items-center gap-xs text-on-success-soft">
+                    <div className="mt-md flex items-center gap-xs text-on-surface-secondary">
                       <span className="font-body text-label-md tabular-nums">
-                        Projected: {state.analysis.projectedScore}%
+                        Projected: —
                       </span>
                     </div>
                   </div>
@@ -406,7 +382,7 @@ export function LandingPage() {
                       <div className="p-md rounded-md bg-success-soft flex items-center justify-between">
                         <span className="font-body text-label-md text-on-success-soft">Matched</span>
                         <span className="font-headline text-headline-sm text-on-success-soft tabular-nums">
-                          {state.analysis.skills.matched.length}
+                          —
                         </span>
                       </div>
                       <div className="p-md rounded-md bg-secondary-soft flex items-center justify-between">
@@ -414,19 +390,19 @@ export function LandingPage() {
                           Transferable
                         </span>
                         <span className="font-headline text-headline-sm text-on-secondary-soft tabular-nums">
-                          {state.analysis.skills.transferable.length}
+                          —
                         </span>
                       </div>
                       <div className="p-md rounded-md bg-warning-soft flex items-center justify-between">
                         <span className="font-body text-label-md text-on-warning-soft">Weak</span>
                         <span className="font-headline text-headline-sm text-on-warning-soft tabular-nums">
-                          {state.analysis.skills.weak.length}
+                          —
                         </span>
                       </div>
                       <div className="p-md rounded-md bg-error-soft flex items-center justify-between">
                         <span className="font-body text-label-md text-on-error-soft">Missing</span>
                         <span className="font-headline text-headline-sm text-on-error-soft tabular-nums">
-                          {state.analysis.skills.missing.length}
+                          —
                         </span>
                       </div>
                     </div>
@@ -436,30 +412,16 @@ export function LandingPage() {
                       <div>
                         <div className="flex justify-between text-label-md mb-xs">
                           <span className="text-on-surface">Core Skills</span>
-                          <span className="text-on-surface-secondary tabular-nums">
-                            {effectiveBreakdown.coreSkills.score}%
-                          </span>
+                          <span className="text-on-surface-muted tabular-nums">—</span>
                         </div>
-                        <div className="w-full h-2 rounded-full bg-surface-subtle overflow-hidden">
-                          <div
-                            className="h-full bg-primary rounded-full"
-                            style={{ width: `${effectiveBreakdown.coreSkills.score}%` }}
-                          />
-                        </div>
+                        <div className="w-full h-2 rounded-full bg-surface-subtle overflow-hidden" />
                       </div>
                       <div>
                         <div className="flex justify-between text-label-md mb-xs">
                           <span className="text-on-surface">Projects &amp; Proof</span>
-                          <span className="text-on-surface-secondary tabular-nums">
-                            {effectiveBreakdown.projectsProof.score}%
-                          </span>
+                          <span className="text-on-surface-muted tabular-nums">—</span>
                         </div>
-                        <div className="w-full h-2 rounded-full bg-surface-subtle overflow-hidden">
-                          <div
-                            className="h-full bg-secondary rounded-full"
-                            style={{ width: `${effectiveBreakdown.projectsProof.score}%` }}
-                          />
-                        </div>
+                        <div className="w-full h-2 rounded-full bg-surface-subtle overflow-hidden" />
                       </div>
                     </div>
                   </div>
@@ -481,15 +443,15 @@ export function LandingPage() {
                     <div className="flex items-center gap-md">
                       <span className="w-8 h-8 rounded-md bg-primary-soft text-on-primary-soft flex items-center justify-center shrink-0">
                         <span className="material-symbols-outlined text-headline-sm" aria-hidden="true">
-                          database
+                          route
                         </span>
                       </span>
                       <div>
                         <p className="font-body text-label-lg text-on-surface">
-                          SQL for Data Analysis
+                          Personalized Learning Path
                         </p>
                         <p className="font-body text-body-sm text-on-surface-secondary">
-                          IBM SkillsBuild • 10 hrs • Free Certificate
+                          Tailored free courses appear after resume analysis
                         </p>
                       </div>
                     </div>
@@ -500,19 +462,19 @@ export function LandingPage() {
                 </button>
               </div>
 
-              {/* Floating Success Notification */}
+              {/* Floating Info Card */}
               <div className="mt-lg lg:mt-0 lg:absolute lg:-bottom-6 lg:-left-6 bg-surface-card border border-outline rounded-lg px-lg py-md shadow-md flex items-center gap-md">
                 <span className="w-8 h-8 rounded-full bg-success-soft text-on-success-soft flex items-center justify-center shrink-0">
                   <span className="material-symbols-outlined text-headline-sm" aria-hidden="true">
-                    check_circle
+                    verified_user
                   </span>
                 </span>
                 <div>
                   <p className="font-body text-label-md text-on-surface">
-                    Authentic Reframing Applied
+                    Authentic Reframing
                   </p>
                   <p className="font-body text-body-sm text-on-surface-secondary">
-                    Excel project bullet strengthened without inventing claims
+                    Strengthen bullets without inventing claims
                   </p>
                 </div>
               </div>
